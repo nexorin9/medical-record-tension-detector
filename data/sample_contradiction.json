@@ -1,0 +1,66 @@
+[
+  {
+    "record_id": "REC-27C5AAA7",
+    "patient_id": "CONTRA-P001",
+    "record_type": "PROGRESS_NOTE",
+    "author": "张明华",
+    "record_datetime": "2026-03-20T02:32:41.028803",
+    "content": "患者因\"胆囊结石伴慢性胆囊炎\"入院，入院后完善相关检查，无手术禁忌症。向患者及家属交代病情及手术风险，患者表示理解并签署知情同意书。拟明日行腹腔镜胆囊切除术。"
+  },
+  {
+    "record_id": "REC-4EF0A123",
+    "patient_id": "CONTRA-P001",
+    "record_type": "ORDER",
+    "author": "张明华",
+    "record_datetime": "2026-03-20T02:32:41.028803",
+    "content": "长期医嘱：II级护理，普通饮食。临时医嘱：明日8:00在全麻下行腹腔镜胆囊切除术，术前禁食水，术前30分钟阿托品0.5mg im。"
+  },
+  {
+    "record_id": "REC-94402DAD",
+    "patient_id": "CONTRA-P001",
+    "record_type": "OPERATIVE_NOTE",
+    "author": "张明华",
+    "record_datetime": "2026-03-21T12:32:41.028803",
+    "content": "在全麻下行腹腔镜胆囊切除术。手术经过：常规消毒铺巾，取脐上缘弧形切口，气腹建立后置入腹腔镜。探查腹腔见胆囊大小约8cm×4cm，壁厚约0.3cm，胆囊三角关系清晰。顺利切除胆囊，术中出血约20ml，未输血。手术顺利，术后患者安返病房。"
+  },
+  {
+    "record_id": "REC-F8EA84C3",
+    "patient_id": "CONTRA-P001",
+    "record_type": "NURSING_RECORD",
+    "author": "赵红",
+    "record_datetime": "2026-03-21T18:32:41.028803",
+    "content": "患者术后返回病房，神志清，精神差，生命体征平稳。术后6小时血压波动在120-135/70-85mmHg，心率72-88次/分。但患者诉切口疼痛剧烈，NRS评分7分，体温38.6°C，物理降温后效果不佳。切口敷料可见渗血约5ml。遵医嘱给予补液、抗感染、解热镇痛治疗。"
+  },
+  {
+    "record_id": "REC-62697D0A",
+    "patient_id": "CONTRA-P001",
+    "record_type": "NURSING_RECORD",
+    "author": "孙燕",
+    "record_datetime": "2026-03-22T09:32:41.028803",
+    "content": "术后第二天早晨，患者仍诉切口疼痛，NRS评分5分，夜间睡眠差。体温38.2°C，遵医嘱给予冰袋物理降温。切口换药见切口周围红肿，有淡黄色渗液约3ml。已通知值班医师，予以加强抗感染治疗。"
+  },
+  {
+    "record_id": "REC-C4106EFD",
+    "patient_id": "CONTRA-P001",
+    "record_type": "LAB_RESULT",
+    "author": "检验科",
+    "record_datetime": "2026-03-22T10:32:41.028803",
+    "content": "血常规：白细胞15.2×10^9/L↑，中性粒细胞比例88%↑，血红蛋白95g/L↓，血小板180×10^9/L。C反应蛋白128mg/L↑。降钙素原0.8ng/ml↑。提示可能存在术后感染及贫血，需密切监测。"
+  },
+  {
+    "record_id": "REC-A101CC1C",
+    "patient_id": "CONTRA-P001",
+    "record_type": "PROGRESS_NOTE",
+    "author": "张明华",
+    "record_datetime": "2026-03-22T11:32:41.028803",
+    "content": "患者术后第一天，生命体征平稳，切口愈合良好，无红肿渗出。术后恢复顺利，无并发症发生。继续当前治疗方案，密切观察。"
+  },
+  {
+    "record_id": "REC-F788DD02",
+    "patient_id": "CONTRA-P001",
+    "record_type": "DISCHARGE_SUMMARY",
+    "author": "张明华",
+    "record_datetime": "2026-03-23T12:32:41.028803",
+    "content": "患者因\"胆囊结石伴慢性胆囊炎\"入院。入院后完善检查，在全麻下行腹腔镜胆囊切除术，手术顺利，术后恢复良好，住院4天出院。出院诊断：胆囊结石伴慢性胆囊炎。出院医嘱：注意休息，低脂饮食，1周后门诊复查。"
+  }
+]

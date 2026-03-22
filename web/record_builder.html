@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>病历构建工具 - 病历张力检测系统</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .record-type-section {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .record-type-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .record-type-title {
+            font-weight: 600;
+            color: var(--gray-700);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .record-type-count {
+            font-size: 0.8rem;
+            color: var(--gray-500);
+        }
+
+        .record-entry {
+            background: var(--white);
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius);
+            padding: 12px;
+            margin-bottom: 8px;
+        }
+
+        .record-entry:last-child {
+            margin-bottom: 0;
+        }
+
+        .record-meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .record-meta label {
+            font-size: 0.8rem;
+            color: var(--gray-500);
+        }
+
+        .record-meta input {
+            padding: 6px 10px;
+            font-size: 0.85rem;
+        }
+
+        textarea {
+            min-height: 80px;
+        }
+
+        .output-section {
+            background: var(--gray-900);
+            color: var(--gray-100);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .output-section h3 {
+            color: var(--white);
+            margin-bottom: 12px;
+        }
+
+        #json-output {
+            width: 100%;
+            min-height: 300px;
+            background: var(--gray-900);
+            color: #a5f3fc;
+            font-family: "Consolas", "Monaco", monospace;
+            font-size: 0.85rem;
+            border: none;
+            resize: vertical;
+        }
+
+        .copy-btn {
+            margin-top: 12px;
+        }
+
+        .template-hint {
+            font-size: 0.8rem;
+            color: var(--gray-500);
+            margin-top: 4px;
+        }
+
+        .add-record-btn {
+            width: 100%;
+            padding: 10px;
+            background: var(--white);
+            border: 2px dashed var(--gray-300);
+            border-radius: var(--radius);
+            color: var(--gray-500);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .add-record-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .remove-record-btn {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📝 病历构建工具</h1>
+            <p class="subtitle">按记录类型分别输入病历文本，生成可分析的JSON格式</p>
+        </header>
+
+        <main>
+            <section class="input-section">
+                <div class="form-group">
+                    <label for="global-patient-id">患者ID</label>
+                    <input type="text" id="global-patient-id" placeholder="例如：P001" value="P001">
+                </div>
+
+                <div id="record-types-container">
+                    <!-- Record type sections will be dynamically generated -->
+                </div>
+
+                <button id="btn-add-type" class="add-record-btn">➕ 添加记录类型</button>
+
+                <div class="output-section">
+                    <h3>📋 生成的JSON</h3>
+                    <textarea id="json-output" readonly></textarea>
+                    <button id="btn-copy" class="btn btn-secondary copy-btn">📋 复制JSON</button>
+                    <button id="btn-copy-nice" class="btn btn-secondary copy-btn">📋 复制格式化JSON</button>
+                    <button id="btn-open-analyzer" class="btn btn-primary copy-btn">🔍 打开分析器</button>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p><a href="index.html">← 返回分析器</a> | <a href="/docs" target="_blank">API文档</a></p>
+        </footer>
+    </div>
+
+    <script>
+        // Record types with their templates
+        const RECORD_TYPES = [
+            {
+                type: 'OPERATIVE_NOTE',
+                label: '手术记录',
+                icon: '🔪',
+                placeholder: '例如：全麻下行腹腔镜胆囊切除术。手术经过：常规消毒铺巾...'
+            },
+            {
+                type: 'NURSING_RECORD',
+                label: '护理记录',
+                icon: '👩‍⚕️',
+                placeholder: '例如：患者术后返回病房，神志清，诉切口疼痛，体温38.2°C...'
+            },
+            {
+                type: 'PROGRESS_NOTE',
+                label: '病程记录',
+                icon: '📋',
+                placeholder: '例如：患者术后第一天，生命体征平稳，切口愈合良好...'
+            },
+            {
+                type: 'DISCHARGE_SUMMARY',
+                label: '出院小结',
+                icon: '📄',
+                placeholder: '例如：患者因"胆囊结石伴慢性胆囊炎"入院...出院医嘱：注意休息...'
+            },
+            {
+                type: 'ORDER',
+                label: '医嘱',
+                icon: '💊',
+                placeholder: '例如：长期医嘱：II级护理，普通饮食。临时医嘱：...'
+            },
+            {
+                type: 'LAB_RESULT',
+                label: '检验结果',
+                icon: '🧪',
+                placeholder: '例如：血常规：白细胞15.2×10^9/L↑，中性粒细胞比例88%↑...'
+            },
+            {
+                type: 'OTHER',
+                label: '其他',
+                icon: '📎',
+                placeholder: '其他类型的病历记录...'
+            }
+        ];
+
+        // State
+        let recordEntries = {};
+        let recordIdCounter = 0;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize with first 3 record types
+            addRecordTypeSection('OPERATIVE_NOTE');
+            addRecordTypeSection('NURSING_RECORD');
+            addRecordTypeSection('PROGRESS_NOTE');
+
+            // Setup event listeners
+            document.getElementById('global-patient-id').addEventListener('input', updateOutput);
+            document.getElementById('btn-copy').addEventListener('click', copyOutput);
+            document.getElementById('btn-copy-nice').addEventListener('click', copyOutputNice);
+            document.getElementById('btn-open-analyzer').addEventListener('click', openAnalyzer);
+            document.getElementById('btn-add-type').addEventListener('click', showTypeSelector);
+
+            updateOutput();
+        });
+
+        /**
+         * Add a record type section
+         */
+        function addRecordTypeSection(recordType) {
+            if (recordEntries[recordType]) return;
+
+            const typeInfo = RECORD_TYPES.find(t => t.type === recordType);
+            if (!typeInfo) return;
+
+            recordEntries[recordType] = [];
+
+            const container = document.getElementById('record-types-container');
+            const section = document.createElement('div');
+            section.className = 'record-type-section';
+            section.id = `section-${recordType}`;
+
+            section.innerHTML = `
+                <div class="record-type-header">
+                    <span class="record-type-title">${typeInfo.icon} ${typeInfo.label}</span>
+                    <div>
+                        <span class="record-type-count" id="count-${recordType}">0 条记录</span>
+                    </div>
+                </div>
+                <div id="entries-${recordType}">
+                    ${createRecordEntryHTML(recordType, 0)}
+                </div>
+                <button class="add-record-btn" onclick="addRecordEntry('${recordType}')">➕ 添加</button>
+            `;
+
+            container.appendChild(section);
+            updateOutput();
+        }
+
+        /**
+         * Create HTML for a record entry
+         */
+        function createRecordEntryHTML(recordType, index) {
+            const now = new Date().toISOString().slice(0, 16);
+            return `
+                <div class="record-entry" id="entry-${recordType}-${index}">
+                    <div class="record-meta">
+                        <div>
+                            <label>记录ID</label>
+                            <input type="text" id="record-id-${recordType}-${index}"
+                                   value="REC-${generateId()}" onchange="updateOutput()">
+                        </div>
+                        <div>
+                            <label>记录时间</label>
+                            <input type="datetime-local" id="datetime-${recordType}-${index}"
+                                   value="${now}" onchange="updateOutput()">
+                        </div>
+                    </div>
+                    <div class="record-meta">
+                        <div>
+                            <label>作者</label>
+                            <input type="text" id="author-${recordType}-${index}"
+                                   value="医生A" onchange="updateOutput()">
+                        </div>
+                    </div>
+                    <div>
+                        <label>内容</label>
+                        <textarea id="content-${recordType}-${index}"
+                                  placeholder="${RECORD_TYPES.find(t => t.type === recordType).placeholder}"
+                                  onchange="updateOutput()"></textarea>
+                    </div>
+                    <button class="remove-record-btn" onclick="removeRecordEntry('${recordType}', ${index})"
+                            style="margin-top: 8px;">🗑️ 删除</button>
+                </div>
+            `;
+        }
+
+        /**
+         * Add a new record entry to a type
+         */
+        function addRecordEntry(recordType) {
+            if (!recordEntries[recordType]) {
+                recordEntries[recordType] = [];
+            }
+
+            const index = recordIdCounter++;
+            recordEntries[recordType].push(index);
+
+            const entriesContainer = document.getElementById(`entries-${recordType}`);
+            const entryHTML = createRecordEntryHTML(recordType, index);
+            entriesContainer.insertAdjacentHTML('beforeend', entryHTML);
+
+            updateCount(recordType);
+            updateOutput();
+        }
+
+        /**
+         * Remove a record entry
+         */
+        function removeRecordEntry(recordType, index) {
+            const entry = document.getElementById(`entry-${recordType}-${index}`);
+            if (entry) {
+                entry.remove();
+            }
+
+            if (recordEntries[recordType]) {
+                recordEntries[recordType] = recordEntries[recordType].filter(i => i !== index);
+            }
+
+            updateCount(recordType);
+            updateOutput();
+        }
+
+        /**
+         * Update count display
+         */
+        function updateCount(recordType) {
+            const countEl = document.getElementById(`count-${recordType}`);
+            const count = recordEntries[recordType] ? recordEntries[recordType].length : 0;
+            countEl.textContent = `${count} 条记录`;
+        }
+
+        /**
+         * Show type selector dialog
+         */
+        function showTypeSelector() {
+            const availableTypes = RECORD_TYPES.filter(t => !recordEntries[t.type]);
+
+            if (availableTypes.length === 0) {
+                alert('已添加所有记录类型');
+                return;
+            }
+
+            const options = availableTypes.map(t => `${t.icon} ${t.label}`).join('\n');
+            const choice = prompt(`选择要添加的记录类型（输入数字）：\n${availableTypes.map((t, i) => `${i + 1}. ${t.icon} ${t.label}`).join('\n')}`);
+
+            if (choice) {
+                const idx = parseInt(choice) - 1;
+                if (idx >= 0 && idx < availableTypes.length) {
+                    addRecordTypeSection(availableTypes[idx].type);
+                }
+            }
+        }
+
+        /**
+         * Update JSON output
+         */
+        function updateOutput() {
+            const patientId = document.getElementById('global-patient-id').value.trim() || 'P001';
+            const records = [];
+
+            for (const [recordType, indices] of Object.entries(recordEntries)) {
+                for (const index of indices) {
+                    const recordId = document.getElementById(`record-id-${recordType}-${index}`)?.value || '';
+                    const datetime = document.getElementById(`datetime-${recordType}-${index}`)?.value || '';
+                    const author = document.getElementById(`author-${recordType}-${index}`)?.value || '';
+                    const content = document.getElementById(`content-${recordType}-${index}`)?.value || '';
+
+                    if (content.trim()) {
+                        records.push({
+                            record_id: recordId,
+                            patient_id: patientId,
+                            record_type: recordType,
+                            author: author,
+                            record_datetime: datetime ? new Date(datetime).toISOString() : new Date().toISOString(),
+                            content: content.trim()
+                        });
+                    }
+                }
+            }
+
+            // Sort by datetime
+            records.sort((a, b) => new Date(a.record_datetime) - new Date(b.record_datetime));
+
+            document.getElementById('json-output').value = JSON.stringify(records, null, 2);
+        }
+
+        /**
+         * Copy compact JSON
+         */
+        function copyOutput() {
+            const output = document.getElementById('json-output');
+            const compact = JSON.stringify(JSON.parse(output.value));
+            navigator.clipboard.writeText(compact).then(() => {
+                alert('已复制到剪贴板（紧凑格式）');
+            });
+        }
+
+        /**
+         * Copy formatted JSON
+         */
+        function copyOutputNice() {
+            const output = document.getElementById('json-output');
+            navigator.clipboard.writeText(output.value).then(() => {
+                alert('已复制到剪贴板（格式化）');
+            });
+        }
+
+        /**
+         * Open analyzer with current JSON
+         */
+        function openAnalyzer() {
+            const output = document.getElementById('json-output');
+            const data = JSON.parse(output.value);
+
+            if (data.length === 0) {
+                alert('请至少添加一条病历记录');
+                return;
+            }
+
+            // Save to localStorage for the analyzer to pick up
+            localStorage.setItem('pending_analysis', JSON.stringify(data));
+            localStorage.setItem('pending_patient_id', document.getElementById('global-patient-id').value.trim() || 'P001');
+
+            window.open('index.html?load_pending=true', '_blank');
+        }
+
+        /**
+         * Generate a random ID
+         */
+        function generateId() {
+            return Math.random().toString(16).substring(2, 10).toUpperCase();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>病历张力检测 - 单患者分析</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏥 病历张力检测系统</h1>
+            <p class="subtitle">LLM驱动的电子病历矛盾检测工具</p>
+        </header>
+
+        <main>
+            <section class="input-section">
+                <h2>📋 患者分析</h2>
+
+                <div class="form-group">
+                    <label for="patient-id">患者ID</label>
+                    <input type="text" id="patient-id" placeholder="例如：P001 或 CONTRA-P001" value="CONTRA-P001">
+                </div>
+
+                <div class="form-group">
+                    <label>病历记录（JSON格式）</label>
+                    <textarea id="records-input" placeholder='[
+  {
+    "record_id": "REC-001",
+    "patient_id": "P001",
+    "record_type": "OPERATIVE_NOTE",
+    "author": "医生A",
+    "record_datetime": "2026-03-20T10:00:00",
+    "content": "手术记录内容..."
+  }
+]'></textarea>
+                    <div class="helper-text">
+                        支持粘贴多段病历JSON，每条记录需包含 record_id, patient_id, record_type, author, record_datetime, content
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button id="btn-load-sample" class="btn btn-secondary">📥 加载样本数据</button>
+                    <button id="btn-analyze" class="btn btn-primary">🔍 开始分析</button>
+                    <button id="btn-clear" class="btn btn-outline">🗑️ 清空</button>
+                </div>
+            </section>
+
+            <section class="history-section">
+                <h3>📜 历史记录 <span id="history-count"></span></h3>
+                <div id="history-list" class="history-list"></div>
+            </section>
+
+            <section id="result-section" class="result-section hidden">
+                <h2>📊 分析结果</h2>
+
+                <div class="report-header">
+                    <div class="score-badge" id="score-badge">
+                        <span class="score-label">张力评分</span>
+                        <span class="score-value" id="tension-score">--</span>
+                    </div>
+                    <div class="report-meta">
+                        <span>患者ID: <strong id="report-patient-id"></strong></span>
+                        <span>记录数: <strong id="report-total-records"></strong></span>
+                        <span>主张数: <strong id="report-total-claims"></strong></span>
+                        <span>生成时间: <strong id="report-generated-at"></strong></span>
+                    </div>
+                    <div class="export-buttons">
+                        <button id="btn-export-json" class="btn btn-outline btn-sm" title="导出为JSON">📄 JSON</button>
+                        <button id="btn-export-csv" class="btn btn-outline btn-sm" title="导出为CSV">📊 CSV</button>
+                        <button id="btn-export-html" class="btn btn-outline btn-sm" title="导出为HTML">🌐 HTML</button>
+                    </div>
+                </div>
+
+                <div id="loading-spinner" class="spinner hidden">
+                    <div class="spinner-ring"></div>
+                    <p>分析中，请稍候...</p>
+                </div>
+
+                <div id="contradictions-list" class="contradictions-list"></div>
+
+                <div id="no-contradictions" class="no-contradictions hidden">
+                    <p>✅ 未检测到矛盾对</p>
+                </div>
+            </section>
+
+            <section id="error-section" class="error-section hidden">
+                <h2>❌ 错误</h2>
+                <div id="error-message" class="error-message"></div>
+            </section>
+        </main>
+
+        <footer>
+            <p>病历张力检测系统 v1.0 | <a href="record_builder.html">病历构建工具</a> | <a href="/docs" target="_blank">API文档</a></p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

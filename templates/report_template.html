@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>病历张力报告 - {{ patient_id }}</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            color: #1f2937;
+            background: #f9fafb;
+        }
+        .container { max-width: 900px; margin: 0 auto; padding: 20px; }
+
+        /* Cover / Header Section */
+        .cover {
+            background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+        .cover h1 { font-size: 28px; margin-bottom: 8px; }
+        .cover .subtitle { opacity: 0.9; margin-bottom: 24px; }
+
+        .score-badge {
+            display: inline-block;
+            background: {{ score_color }};
+            color: white;
+            padding: 16px 32px;
+            border-radius: 50%;
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 16px;
+            min-width: 140px;
+        }
+        .score-label { display: block; font-size: 14px; opacity: 0.9; margin-bottom: 4px; }
+
+        .tension-label { font-size: 18px; margin-bottom: 8px; }
+        .tension-description { font-size: 14px; opacity: 0.85; margin-bottom: 16px; }
+
+        .report-meta { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+        .report-meta span { background: rgba(255,255,255,0.2); padding: 6px 14px; border-radius: 20px; font-size: 14px; }
+
+        /* Summary Cards */
+        .summary-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px; }
+        .card { background: white; border-radius: 8px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .card h3 { font-size: 13px; color: #6b7280; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .card .value { font-size: 28px; font-weight: bold; color: #1f2937; }
+
+        /* Severity Legend */
+        .severity-legend { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; padding: 12px; background: white; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .legend-item { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #374151; }
+        .legend-bar { width: 16px; height: 8px; border-radius: 4px; }
+        .legend-bar-1 { background: #dcfce7; }
+        .legend-bar-2 { background: #fef9c3; }
+        .legend-bar-3 { background: #fed7aa; }
+        .legend-bar-4 { background: #fecaca; }
+        .legend-bar-5 { background: #fca5a5; }
+
+        /* Contradiction Section */
+        .contradiction-section { background: white; border-radius: 8px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 24px; }
+        .contradiction-section h2 { margin-bottom: 16px; color: #1f2937; border-bottom: 2px solid #e5e7eb; padding-bottom: 8px; font-size: 18px; }
+
+        /* Contradiction Card */
+        .contradiction-card { border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; margin-bottom: 16px; page-break-inside: avoid; }
+        .contradiction-card:last-child { margin-bottom: 0; }
+
+        .contradiction-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+        .contradiction-type { font-weight: 600; color: #1f2937; font-size: 15px; }
+        .severity-badge { padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+        .severity-1 { background: #dcfce7; color: #166534; }
+        .severity-2 { background: #fef9c3; color: #854d0e; }
+        .severity-3 { background: #fed7aa; color: #9a3412; }
+        .severity-4 { background: #fecaca; color: #b91c1c; }
+        .severity-5 { background: #fca5a5; color: #991b1b; }
+
+        /* Claim Pair Grid */
+        .claim-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+        @media (max-width: 600px) { .claim-pair { grid-template-columns: 1fr; } }
+
+        .claim-box { background: #f9fafb; border-radius: 6px; padding: 12px; }
+        .claim-label { font-size: 11px; text-transform: uppercase; color: #6b7280; font-weight: 600; margin-bottom: 6px; }
+        .claim-type { font-size: 12px; color: #2563eb; margin-bottom: 4px; font-weight: 500; }
+        .claim-subject { font-weight: 600; margin-bottom: 2px; font-size: 14px; }
+        .claim-predicate { font-size: 14px; color: #374151; }
+        .claim-details { font-size: 12px; color: #6b7280; margin-top: 4px; background: #f3f4f6; padding: 4px 8px; border-radius: 4px; }
+        .claim-record-id { font-size: 11px; color: #9ca3af; margin-top: 4px; }
+
+        /* Explanation Box */
+        .explanation-box {
+            background: #fffbeb;
+            border-left: 4px solid #f59e0b;
+            padding: 12px;
+            border-radius: 0 6px 6px 0;
+        }
+        .explanation-label { font-size: 12px; font-weight: 600; color: #92400e; margin-bottom: 4px; }
+        .explanation-text { font-size: 14px; color: #78350f; line-height: 1.5; }
+        .explainable-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            margin-top: 8px;
+            font-weight: 500;
+        }
+        .explainable-tag.yes { background: #dcfce7; color: #166534; }
+        .explainable-tag.no { background: #fee2e2; color: #991b1b; }
+
+        /* No Contradictions */
+        .no-contradictions { text-align: center; padding: 40px; color: #6b7280; }
+        .no-contradictions .icon { font-size: 48px; margin-bottom: 12px; }
+        .no-contradictions p { font-size: 16px; }
+
+        /* Footer */
+        .footer { text-align: center; padding: 16px; color: #9ca3af; font-size: 12px; }
+        .footer p { margin: 4px 0; }
+
+        /* Print Styles */
+        @media print {
+            body { background: white; }
+            .cover { box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .severity-badge { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .score-badge { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .contradiction-card { page-break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <!-- Cover Section -->
+        <div class="cover">
+            <h1>🏥 病历张力检测报告</h1>
+            <p class="subtitle">Medical Record Tension Detection Report</p>
+
+            <div class="score-badge">
+                <span class="score-label">张力评分</span>
+                {{ "%.2f"|format(tension_score) }}
+            </div>
+
+            <p class="tension-label">{{ tension_label }}</p>
+            <p class="tension-description">{{ tension_description }}</p>
+
+            <div class="report-meta">
+                <span>👤 {{ patient_id }}</span>
+                <span>📋 {{ total_records }} 条记录</span>
+                <span>💡 {{ total_claims }} 条主张</span>
+                <span>⏰ {{ generated_at }}</span>
+            </div>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="summary-cards">
+            <div class="card">
+                <h3>张力评分</h3>
+                <div class="value" style="color: {{ score_color }}">{{ "%.2f"|format(tension_score) }}</div>
+            </div>
+            <div class="card">
+                <h3>矛盾对数量</h3>
+                <div class="value">{{ contradiction_count }}</div>
+            </div>
+            <div class="card">
+                <h3>病历记录数</h3>
+                <div class="value">{{ total_records }}</div>
+            </div>
+            <div class="card">
+                <h3>提取主张数</h3>
+                <div class="value">{{ total_claims }}</div>
+            </div>
+        </div>
+
+        <!-- Severity Legend -->
+        <div class="severity-legend">
+            <div class="legend-item"><span class="legend-bar legend-bar-1"></span>{{ severity_breakdown[1] }} 个 (严重 1)</span></div>
+            <div class="legend-item"><span class="legend-bar legend-bar-2"></span>{{ severity_breakdown[2] }} 个 (严重 2)</span></div>
+            <div class="legend-item"><span class="legend-bar legend-bar-3"></span>{{ severity_breakdown[3] }} 个 (严重 3)</span></div>
+            <div class="legend-item"><span class="legend-bar legend-bar-4"></span>{{ severity_breakdown[4] }} 个 (严重 4)</span></div>
+            <div class="legend-item"><span class="legend-bar legend-bar-5"></span>{{ severity_breakdown[5] }} 个 (严重 5)</span></div>
+        </div>
+
+        <!-- Contradiction Details -->
+        <div class="contradiction-section">
+            <h2>矛盾对详情</h2>
+
+            {% if has_contradictions %}
+                {% for item in contradiction_data %}
+                <div class="contradiction-card">
+                    <div class="contradiction-header">
+                        <span class="contradiction-type">{{ item.contradiction_type }}</span>
+                        <span class="severity-badge severity-{{ item.severity }}">{{ item.severity_stars }} 严重程度 {{ item.severity }}/5</span>
+                    </div>
+
+                    <div class="claim-pair">
+                        <div class="claim-box">
+                            <div class="claim-label">主张 A</div>
+                            <div class="claim-type">{{ item.claim_a.type }}</div>
+                            <div class="claim-subject">{{ item.claim_a.subject }}</div>
+                            <div class="claim-predicate">{{ item.claim_a.predicate }}</div>
+                            {% if item.claim_a.details %}<div class="claim-details">{{ item.claim_a.details }}</div>{% endif %}
+                            <div class="claim-record-id">记录ID: {{ item.claim_a.record_id }}</div>
+                        </div>
+                        <div class="claim-box">
+                            <div class="claim-label">主张 B</div>
+                            <div class="claim-type">{{ item.claim_b.type }}</div>
+                            <div class="claim-subject">{{ item.claim_b.subject }}</div>
+                            <div class="claim-predicate">{{ item.claim_b.predicate }}</div>
+                            {% if item.claim_b.details %}<div class="claim-details">{{ item.claim_b.details }}</div>{% endif %}
+                            <div class="claim-record-id">记录ID: {{ item.claim_b.record_id }}</div>
+                        </div>
+                    </div>
+
+                    <div class="explanation-box">
+                        <div class="explanation-label">解释</div>
+                        <div class="explanation-text">{{ item.explanation }}</div>
+                        <span class="explainable-tag {% if item.is_explainable %}yes{% else %}no{% endif %}">
+                            {% if item.is_explainable %}✅ 可解释{% else %}❌ 难以解释{% endif %}
+                        </span>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="no-contradictions">
+                    <div class="icon">✅</div>
+                    <p>未检测到矛盾对，病历一致性良好</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>由病历张力检测系统自动生成 | 仅供参考，实际使用请遵循医院规定</p>
+            <p>生成时间：{{ generated_at }}</p>
+        </div>
+    </div>
+</body>
+</html>

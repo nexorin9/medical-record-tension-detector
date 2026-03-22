@@ -1,0 +1,332 @@
+### Medical Record Tension Detector API Examples
+### VS Code REST Client - Copy to .http file and use with REST Client extension
+### Base URL: http://localhost:8000
+
+### ================================================================================
+### HEALTH CHECK
+### ================================================================================
+
+GET {{baseUrl}}/health
+
+> {%
+    client.test("Health check returns 200", function() {
+        client.assert(response.status === 200, "Expected status 200");
+    });
+    client.test("Response has status ok", function() {
+        client.assert(response.body.status === "ok", "Expected status 'ok'");
+    });
+    client.test("Response has version", function() {
+        client.assert(response.body.version === "1.0.0", "Expected version 1.0.0");
+    });
+%}
+
+
+### ================================================================================
+### SINGLE PATIENT ANALYSIS
+### ================================================================================
+
+### Analyze a single patient - JSON format response
+POST {{baseUrl}}/analyze
+Content-Type: application/json
+
+{
+    "patient_id": "P001",
+    "records": [
+        {
+            "record_id": "R001",
+            "patient_id": "P001",
+            "record_type": "OPERATIVE_NOTE",
+            "author": "Dr. Smith",
+            "record_datetime": "2024-01-15T09:00:00",
+            "content": "腹腔镜胆囊切除术，手术经过顺利，无并发症。"
+        },
+        {
+            "record_id": "R002",
+            "patient_id": "P001",
+            "record_type": "NURSING_RECORD",
+            "author": "Nurse Wang",
+            "record_datetime": "2024-01-15T14:00:00",
+            "content": "患者术后发热，体温38.5°C，切口无明显红肿。"
+        }
+    ],
+    "enable_llm_detection": false,
+    "llm_model": "gpt-4o-mini",
+    "llm_temperature": 0.1,
+    "time_window_hours": 72
+}
+
+> {%
+    client.test("Analyze returns 200", function() {
+        client.assert(response.status === 200, "Expected status 200");
+    });
+    client.test("Response has tension_score", function() {
+        client.assert(response.body.tension_score !== undefined, "Expected tension_score");
+    });
+    client.test("Response has contradiction_pairs", function() {
+        client.assert(Array.isArray(response.body.contradiction_pairs), "Expected contradiction_pairs array");
+    });
+%}
+
+
+### ================================================================================
+### BATCH PATIENT ANALYSIS
+### ================================================================================
+
+### Batch analyze multiple patients
+POST {{baseUrl}}/analyze/batch
+Content-Type: application/json
+
+{
+    "patients": [
+        {
+            "patient_id": "P001",
+            "records": [
+                {
+                    "record_id": "R001",
+                    "patient_id": "P001",
+                    "record_type": "OPERATIVE_NOTE",
+                    "author": "Dr. Smith",
+                    "record_datetime": "2024-01-15T09:00:00",
+                    "content": "腹腔镜胆囊切除术，手术经过顺利，无并发症。"
+                },
+                {
+                    "record_id": "R002",
+                    "patient_id": "P001",
+                    "record_type": "NURSING_RECORD",
+                    "author": "Nurse Wang",
+                    "record_datetime": "2024-01-15T14:00:00",
+                    "content": "患者术后发热，体温38.5°C。"
+                }
+            ]
+        },
+        {
+            "patient_id": "P002",
+            "records": [
+                {
+                    "record_id": "R003",
+                    "patient_id": "P002",
+                    "record_type": "PROGRESS_NOTE",
+                    "author": "Dr. Li",
+                    "record_datetime": "2024-01-16T10:00:00",
+                    "content": "患者一般情况好，生命体征平稳。"
+                }
+            ]
+        }
+    ],
+    "max_workers": 3
+}
+
+> {%
+    client.test("Batch analyze returns 200", function() {
+        client.assert(response.status === 200, "Expected status 200");
+    });
+    client.test("Response has total_patients", function() {
+        client.assert(response.body.total_patients === 2, "Expected 2 patients");
+    });
+    client.test("Response has avg_tension_score", function() {
+        client.assert(typeof response.body.avg_tension_score === "number", "Expected avg_tension_score number");
+    });
+%}
+
+
+### ================================================================================
+### PATIENT RECORDS QUERY
+### ================================================================================
+
+### Get patient records for P001 (mock data)
+GET {{baseUrl}}/patients/P001/records
+
+> {%
+    client.test("Get records returns 200", function() {
+        client.assert(response.status === 200, "Expected status 200");
+    });
+    client.test("Response is array", function() {
+        client.assert(Array.isArray(response.body), "Expected array response");
+    });
+%}
+
+### Get patient records for unknown patient
+GET {{baseUrl}}/patients/UNKNOWN_PATIENT/records
+
+> {%
+    client.test("Unknown patient returns empty array", function() {
+        client.assert(response.status === 200, "Expected status 200");
+        client.assert(Array.isArray(response.body) && response.body.length === 0, "Expected empty array");
+    });
+%}
+
+
+### ================================================================================
+### CONTRADICTION RULES CRUD
+### ================================================================================
+
+### List all contradiction rules
+GET {{baseUrl}}/contradiction-rules
+
+> {%
+    client.test("List rules returns 200", function() {
+        client.assert(response.status === 200, "Expected status 200");
+    });
+    client.test("Response is array", function() {
+        client.assert(Array.isArray(response.body), "Expected array response");
+    });
+    client.test("Rules have required fields", function() {
+        if (response.body.length > 0) {
+            client.assert(response.body[0].rule_id, "Expected rule_id");
+            client.assert(response.body[0].name, "Expected name");
+            client.assert(response.body[0].pattern_a, "Expected pattern_a");
+        }
+    });
+%}
+
+### List only enabled rules
+GET {{baseUrl}}/contradiction-rules?enabled_only=true
+
+> {%
+    client.test("Enabled only returns 200", function() {
+        client.assert(response.status === 200, "Expected status 200");
+    });
+    client.test("All rules are enabled", function() {
+        for (let rule of response.body) {
+            client.assert(rule.enabled === true, "Expected all rules to be enabled");
+        }
+    });
+%}
+
+
+### Create a new contradiction rule
+POST {{baseUrl}}/contradiction-rules
+Content-Type: application/json
+
+{
+    "name": "Test Rule - 无并发症 vs 发热",
+    "pattern_a": "无并发症|未见并发症",
+    "pattern_b": "发热|体温升高|体温>38",
+    "claim_type_a": "COMPLICATION",
+    "claim_type_b": "SYMPTOM",
+    "contradiction_type": "症状矛盾",
+    "severity": 4,
+    "description": "手术记录记载无并发症，但病程记录显示发热",
+    "enabled": true
+}
+
+> {%
+    client.test("Create rule returns 201", function() {
+        client.assert(response.status === 201, "Expected status 201");
+    });
+    client.test("Response has rule_id", function() {
+        client.assert(response.body.rule_id, "Expected rule_id");
+    });
+    client.test("Rule created correctly", function() {
+        client.assert(response.body.name === "Test Rule - 无并发症 vs 发热", "Expected name to match");
+    });
+%}
+
+
+### Update an existing rule (replace RULE_ID with actual id from previous response)
+PUT {{baseUrl}}/contradiction-rules/CUSTOM001
+Content-Type: application/json
+
+{
+    "name": "Updated Test Rule",
+    "pattern_a": "无并发症",
+    "pattern_b": "发热",
+    "contradiction_type": "semantic",
+    "severity": 5,
+    "description": "Updated description",
+    "enabled": true
+}
+
+> {%
+    client.test("Update rule returns 200", function() {
+        client.assert(response.status === 200, "Expected status 200");
+    });
+    client.test("Rule updated correctly", function() {
+        client.assert(response.body.name === "Updated Test Rule", "Expected name to match");
+    });
+%}
+
+
+### Delete a custom rule (replace RULE_ID with actual id)
+DELETE {{baseUrl}}/contradiction-rules/CUSTOM001
+
+> {%
+    client.test("Delete rule returns 204", function() {
+        client.assert(response.status === 204, "Expected status 204");
+    });
+%}
+
+### Try to delete a built-in rule (should fail)
+DELETE {{baseUrl}}/contradiction-rules/R001
+
+> {%
+    client.test("Cannot delete built-in rule", function() {
+        client.assert(response.status === 403, "Expected status 403 for built-in rule");
+    });
+%}
+
+
+### ================================================================================
+### SSE STREAMING ANALYSIS
+### ================================================================================
+
+### Stream analysis progress via Server-Sent Events
+# Note: Use curl or browser for SSE testing as REST Client has limited SSE support
+# curl example:
+# curl -N "http://localhost:8000/analyze/stream?patient_id=P001&records_json=%5B%7B%22record_id%22%3A%22R001%22%2C%22patient_id%22%3A%22P001%22%2C%22record_type%22%3A%22OPERATIVE_NOTE%22%2C%22author%22%3A%22Dr.%20Smith%22%2C%22record_datetime%22%3A%222024-01-15T09%3A00%3A00%22%2C%22content%22%3A%22%E8%85%B9%E8%85%94%E9%95%9C%E8%83%86%E5%9B%8A%E5%88%87%E9%99%A4%E6%9C%AF%EF%BC%8C%E6%89%8B%E6%9C%AF%E7%BB%8F%E8%BF%87%E9%A1%BA%E5%88%A9%EF%BC%8C%E6%97%A0%E5%B9%B6%E5%8F%91%E7%97%87%E3%80%82%22%7D%5D"
+
+GET {{baseUrl}}/analyze/stream?patient_id=P001&records_json=[{"record_id":"R001","patient_id":"P001","record_type":"OPERATIVE_NOTE","author":"Dr. Smith","record_datetime":"2024-01-15T09:00:00","content":"腹腔镜胆囊切除术，手术经过顺利，无并发症。"}]
+
+> {%
+    client.test("Stream returns 200", function() {
+        client.assert(response.status === 200, "Expected status 200");
+    });
+    client.test("Content type is event-stream", function() {
+        client.assert(response.headers["content-type"].includes("text/event-stream"), "Expected text/event-stream");
+    });
+%}
+
+
+### ================================================================================
+### OPENAPI SCHEMA
+### ================================================================================
+
+### Get OpenAPI schema
+GET {{baseUrl}}/openapi.json
+
+> {%
+    client.test("OpenAPI schema returns 200", function() {
+        client.assert(response.status === 200, "Expected status 200");
+    });
+    client.test("Schema has paths", function() {
+        client.assert(response.body.paths, "Expected paths in schema");
+    });
+%}
+
+
+### ================================================================================
+### ERROR CASES
+### ================================================================================
+
+### Test 404 for non-existent endpoint
+GET {{baseUrl}}/nonexistent
+
+> {%
+    client.test("Non-existent endpoint returns 404", function() {
+        client.assert(response.status === 404, "Expected status 404");
+    });
+%}
+
+### Test validation error - missing required fields
+POST {{baseUrl}}/analyze
+Content-Type: application/json
+
+{
+    "patient_id": "P001"
+}
+
+> {%
+    client.test("Missing fields returns 422", function() {
+        client.assert(response.status === 422, "Expected status 422 for validation error");
+    });
+%}

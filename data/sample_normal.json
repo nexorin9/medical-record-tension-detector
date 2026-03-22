@@ -1,0 +1,114 @@
+[
+  {
+    "record_id": "REC-466D089A",
+    "patient_id": "NORMAL-P001",
+    "record_type": "NURSING_RECORD",
+    "author": "郑晓",
+    "record_datetime": "2026-03-18T12:32:41.026802",
+    "content": "患者诉腹胀，叩诊鼓音，肠鸣音未恢复。遵医嘱给予开塞露20ml纳肛，5分钟后排稀便一次，量约100g。腹胀较前缓解。协助床边坐起，开始进流质饮食（米汤），无不适主诉。继续观察排气排便情况。"
+  },
+  {
+    "record_id": "REC-249031C6",
+    "patient_id": "NORMAL-P001",
+    "record_type": "NURSING_RECORD",
+    "author": "孙燕",
+    "record_datetime": "2026-03-18T13:32:41.026802",
+    "content": "术后第一天，患者诉切口疼痛，NRS评分6分。给予盐酸曲马多注射液100mg肌注，30分钟后疼痛缓解，评分3分。协助患者翻身拍背，指导有效咳嗽咳痰，咳出少量白色粘痰。切口换药见敷料清洁干燥。指导患者早期下床活动。"
+  },
+  {
+    "record_id": "REC-D178BE57",
+    "patient_id": "NORMAL-P001",
+    "record_type": "OPERATIVE_NOTE",
+    "author": "李建国",
+    "record_datetime": "2026-03-18T14:32:41.026802",
+    "content": "在腰硬联合麻醉下行右下腹直肌旁切口阑尾切除术。切开腹壁各层，进入腹腔。探查见盲肠位置正常，阑尾位于盲肠后位，长约8cm，直径约1.2cm，表面充血肿胀，阑尾动脉结扎切断，残端荷包缝合包埋。术毕彻底止血，清点器械无误，逐层关腹。手术历时45分钟，术中生命体征平稳。"
+  },
+  {
+    "record_id": "REC-840B850B",
+    "patient_id": "NORMAL-P001",
+    "record_type": "OPERATIVE_NOTE",
+    "author": "张明华",
+    "record_datetime": "2026-03-19T15:32:41.026802",
+    "content": "在全麻下行腹腔镜胆囊切除术。手术经过：常规消毒铺巾，取脐上缘弧形切口，气腹建立后置入腹腔镜。探查腹腔见胆囊大小约8cm×4cm，壁厚约0.3cm，胆囊三角关系清晰。顺利切除胆囊，术中出血约20ml，未输血。手术顺利，术后患者安返病房。"
+  },
+  {
+    "record_id": "REC-0D07A200",
+    "patient_id": "NORMAL-P001",
+    "record_type": "DISCHARGE_SUMMARY",
+    "author": "张明华",
+    "record_datetime": "2026-03-19T16:32:41.026802",
+    "content": "患者因\"胆囊结石伴慢性胆囊炎\"入院。入院后完善检查，无手术禁忌，在全麻下行腹腔镜胆囊切除术，手术顺利，术后恢复良好，住院7天出院。出院诊断：胆囊结石伴慢性胆囊炎。出院医嘱：注意休息，低脂饮食，1周后门诊复查。"
+  },
+  {
+    "record_id": "REC-2E5D0C13",
+    "patient_id": "NORMAL-P001",
+    "record_type": "ORDER",
+    "author": "李建国",
+    "record_datetime": "2026-03-19T17:32:41.026802",
+    "content": "长期医嘱：II级护理，半流质饮食。临时医嘱：急诊在全麻下行阑尾切除术，术前备皮，血型鉴定，交叉配血。"
+  },
+  {
+    "record_id": "REC-367C035D",
+    "patient_id": "NORMAL-P001",
+    "record_type": "OPERATIVE_NOTE",
+    "author": "王丽华",
+    "record_datetime": "2026-03-20T15:32:41.026802",
+    "content": "在全麻下行甲状腺全切除术+中央组淋巴结清扫术。术中见甲状腺左叶约3cm×2cm×2cm，右叶约2.5cm×2cm×1.5cm，峡部约1cm。双侧甲状腺质地偏硬，边界不清。依次游离甲状腺上极、下极，离断血管，保留喉上神经外支及喉返神经。术毕置引流管一根。手术时间2小时30分，术中出血约50ml。"
+  },
+  {
+    "record_id": "REC-8B9D509C",
+    "patient_id": "NORMAL-P001",
+    "record_type": "PROGRESS_NOTE",
+    "author": "李建国",
+    "record_datetime": "2026-03-20T16:32:41.026802",
+    "content": "患者术后第三天，体温正常，切口换药见愈合良好，已拆线。腹部无压痛反跳痛，肠鸣音恢复正常（4次/分），已排气排便。复查血常规示白细胞6.2×10^9/L，中性粒细胞比例正常。患者一般情况可，可予以出院。"
+  },
+  {
+    "record_id": "REC-CF59BA48",
+    "patient_id": "NORMAL-P001",
+    "record_type": "DISCHARGE_SUMMARY",
+    "author": "张明华",
+    "record_datetime": "2026-03-20T17:32:41.026802",
+    "content": "患者因\"胆囊结石伴慢性胆囊炎\"入院。入院后完善检查，无手术禁忌，在全麻下行腹腔镜胆囊切除术，手术顺利，术后恢复良好，住院7天出院。出院诊断：胆囊结石伴慢性胆囊炎。出院医嘱：注意休息，低脂饮食，1周后门诊复查。"
+  },
+  {
+    "record_id": "REC-7AE92536",
+    "patient_id": "NORMAL-P001",
+    "record_type": "PROGRESS_NOTE",
+    "author": "张明华",
+    "record_datetime": "2026-03-21T13:32:41.026802",
+    "content": "患者因胆囊结石伴慢性胆囊炎入院，入院后完善相关检查，无手术禁忌症。向患者及家属交代病情及手术风险，患者表示理解并签署知情同意书。拟明日在全麻下行腹腔镜胆囊切除术。"
+  },
+  {
+    "record_id": "REC-C2180097",
+    "patient_id": "NORMAL-P001",
+    "record_type": "PROGRESS_NOTE",
+    "author": "陈志刚",
+    "record_datetime": "2026-03-21T14:32:41.026802",
+    "content": "患者左髋关节置换术后第五天，伤口愈合良好，已拆线。X线片示假体位置满意。助行器辅助下床活动，无明显疼痛及不适主诉。继续行功能锻炼，嘱出院后定期复查。"
+  },
+  {
+    "record_id": "REC-811EEA25",
+    "patient_id": "NORMAL-P001",
+    "record_type": "PROGRESS_NOTE",
+    "author": "王丽华",
+    "record_datetime": "2026-03-21T15:32:41.026802",
+    "content": "患者甲状腺术后第三天，无声嘶呛咳，进食进水正常。引流液约15ml，颜色淡血性。切口敷料干燥，切口愈合良好。钙剂口服至术后1周，复查血钙1.98mmol/L，在正常范围。密切观察有无甲状腺危象征象。"
+  },
+  {
+    "record_id": "REC-A6A9B6F2",
+    "patient_id": "NORMAL-P001",
+    "record_type": "DISCHARGE_SUMMARY",
+    "author": "李建国",
+    "record_datetime": "2026-03-22T19:32:41.026802",
+    "content": "患者因\"急性阑尾炎\"入院，急诊在腰硬联合麻醉下行阑尾切除术，术中见阑尾化脓坏疽，术后给予抗感染补液治疗，恢复顺利，住院5天出院。出院诊断：急性化脓性阑尾炎。出院医嘱：注意饮食卫生，避免剧烈运动，如有腹痛发热及时就诊。"
+  },
+  {
+    "record_id": "REC-FB320EA5",
+    "patient_id": "NORMAL-P001",
+    "record_type": "DISCHARGE_SUMMARY",
+    "author": "陈志刚",
+    "record_datetime": "2026-03-22T20:32:41.026802",
+    "content": "患者因\"左髋关节骨关节炎\"入院，在腰硬联合麻醉下行左侧全髋关节置换术，术后恢复良好，住院10天出院。出院诊断：左髋关节骨关节炎。出院医嘱：继续功能锻炼，扶双拐部分负重行走，术后1、3、6月复查X线。"
+  }
+]

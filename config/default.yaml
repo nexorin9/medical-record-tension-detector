@@ -1,0 +1,78 @@
+# 默认配置参考文件
+# 此文件展示所有可用配置项及其默认值
+# 实际配置使用 api_config.yaml 中的定义
+
+# ============================================================
+# LLM 配置 (环境变量: OPENAI_API_KEY, OPENAI_BASE_URL)
+# ============================================================
+llm:
+  model: "gpt-4o-mini"
+  temperature: 0.1
+  max_tokens: 2048
+  # Base URL for OpenAI-compatible API (留空使用官方OpenAI)
+  base_url: ""
+  # API key (使用环境变量 OPENAI_API_KEY)
+  api_key: ""
+
+# ============================================================
+# 分析设置
+# ============================================================
+analysis:
+  default_llm_model: "gpt-4o-mini"
+  default_temperature: 0.1
+  max_workers: 5
+  default_time_window_hours: 72
+  enable_llm_detection_by_default: true
+  # 单个患者分析超时（秒）
+  analysis_timeout_seconds: 300
+  # LLM 矛盾检测置信度阈值
+  llm_confidence_threshold: 0.7
+
+# ============================================================
+# API 服务器设置
+# ============================================================
+api:
+  host: "0.0.0.0"
+  port: 8000
+  reload: false
+
+# ============================================================
+# CORS 设置
+# ============================================================
+cors:
+  allow_origins:
+    - "*"
+  allow_credentials: true
+  allow_methods:
+    - "*"
+  allow_headers:
+    - "*"
+
+# ============================================================
+# 速率限制
+# ============================================================
+rate_limit:
+  enabled: true
+  requests_per_minute: 60
+
+# ============================================================
+# 批量分析设置
+# ============================================================
+batch:
+  max_patients_per_request: 100
+  max_concurrent_patients: 10
+
+# ============================================================
+# 文件路径
+# ============================================================
+paths:
+  rules_config: "config/contradiction_rules.yaml"
+  thresholds_config: "config/tension_thresholds.yaml"
+  data_dir: "data"
+
+# ============================================================
+# 日志配置
+# ============================================================
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"

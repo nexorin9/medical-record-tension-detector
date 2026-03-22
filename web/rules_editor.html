@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>规则编辑器 - 病历张力检测系统</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="rules_editor.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚙️ 矛盾检测规则编辑器</h1>
+            <p class="subtitle">管理和测试病历矛盾检测规则</p>
+        </header>
+
+        <main>
+            <!-- Actions Bar -->
+            <section class="actions-bar">
+                <div class="button-group">
+                    <button id="btn-refresh" class="btn btn-secondary">🔄 刷新规则</button>
+                    <button id="btn-add-rule" class="btn btn-primary">➕ 添加规则</button>
+                    <button id="btn-export" class="btn btn-secondary">📤 导出YAML</button>
+                    <button id="btn-import" class="btn btn-secondary">📥 导入YAML</button>
+                </div>
+                <div class="filter-group">
+                    <label>
+                        <input type="checkbox" id="filter-enabled" checked>
+                        仅显示启用规则
+                    </label>
+                </div>
+            </section>
+
+            <!-- Rules Table -->
+            <section class="rules-section">
+                <h2>📋 规则列表</h2>
+                <div class="table-container">
+                    <table class="rules-table" id="rules-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>规则名称</th>
+                                <th>类型A</th>
+                                <th>类型B</th>
+                                <th>Pattern A</th>
+                                <th>Pattern B</th>
+                                <th>矛盾类型</th>
+                                <th>严重程度</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rules-tbody">
+                            <!-- Rules will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="loading-rules" class="spinner hidden">
+                    <div class="spinner-ring"></div>
+                    <p>加载规则中...</p>
+                </div>
+                <div id="no-rules" class="no-data hidden">
+                    <p>暂无规则</p>
+                </div>
+            </section>
+
+            <!-- Rule Testing Section -->
+            <section class="test-section">
+                <h2>🧪 规则测试</h2>
+                <p class="helper-text">输入两条主张文本，测试哪些规则会匹配</p>
+
+                <div class="test-inputs">
+                    <div class="test-input-group">
+                        <label for="test-claim-a">主张 A</label>
+                        <textarea id="test-claim-a" placeholder="例如：手术顺利，未见并发症"></textarea>
+                        <select id="test-type-a" class="type-select">
+                            <option value="">选择类型（可选）</option>
+                            <option value="SYMPTOM">症状</option>
+                            <option value="DIAGNOSIS">诊断</option>
+                            <option value="SURGERY">手术</option>
+                            <option value="COMPLICATION">并发症</option>
+                            <option value="NURSING_EVENT">护理事件</option>
+                            <option value="DISCHARGE_STATUS">出院状态</option>
+                            <option value="OTHER">其他</option>
+                        </select>
+                    </div>
+                    <div class="test-input-group">
+                        <label for="test-claim-b">主张 B</label>
+                        <textarea id="test-claim-b" placeholder="例如：术后体温38.6°C"></textarea>
+                        <select id="test-type-b" class="type-select">
+                            <option value="">选择类型（可选）</option>
+                            <option value="SYMPTOM">症状</option>
+                            <option value="DIAGNOSIS">诊断</option>
+                            <option value="SURGERY">手术</option>
+                            <option value="COMPLICATION">并发症</option>
+                            <option value="NURSING_EVENT">护理事件</option>
+                            <option value="DISCHARGE_STATUS">出院状态</option>
+                            <option value="OTHER">其他</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button id="btn-test-rules" class="btn btn-primary">🔍 测试规则</button>
+                    <button id="btn-clear-test" class="btn btn-outline">清空</button>
+                </div>
+
+                <div id="test-results" class="test-results hidden">
+                    <h3>匹配结果</h3>
+                    <div id="test-results-list"></div>
+                </div>
+                <div id="test-loading" class="spinner hidden">
+                    <div class="spinner-ring"></div>
+                    <p>测试中...</p>
+                </div>
+            </section>
+
+            <!-- Rule History Section -->
+            <section class="history-section">
+                <h2>📜 规则变更历史</h2>
+                <div id="rule-history-list" class="history-list">
+                    <p class="no-history">暂无变更记录</p>
+                </div>
+            </section>
+
+            <!-- Add/Edit Rule Modal -->
+            <div id="rule-modal" class="modal hidden">
+                <div class="modal-overlay"></div>
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 id="modal-title">添加规则</h3>
+                        <button id="btn-close-modal" class="btn-close">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="rule-form">
+                            <input type="hidden" id="edit-rule-id">
+
+                            <div class="form-group">
+                                <label for="rule-name">规则名称 *</label>
+                                <input type="text" id="rule-name" required placeholder="例如：无并发症 vs 发热">
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="rule-type-a">类型 A</label>
+                                    <select id="rule-type-a">
+                                        <option value="">任意类型</option>
+                                        <option value="SYMPTOM">症状</option>
+                                        <option value="DIAGNOSIS">诊断</option>
+                                        <option value="SURGERY">手术</option>
+                                        <option value="COMPLICATION">并发症</option>
+                                        <option value="NURSING_EVENT">护理事件</option>
+                                        <option value="DISCHARGE_STATUS">出院状态</option>
+                                        <option value="OTHER">其他</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="rule-type-b">类型 B</label>
+                                    <select id="rule-type-b">
+                                        <option value="">任意类型</option>
+                                        <option value="SYMPTOM">症状</option>
+                                        <option value="DIAGNOSIS">诊断</option>
+                                        <option value="SURGERY">手术</option>
+                                        <option value="COMPLICATION">并发症</option>
+                                        <option value="NURSING_EVENT">护理事件</option>
+                                        <option value="DISCHARGE_STATUS">出院状态</option>
+                                        <option value="OTHER">其他</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="rule-pattern-a">Pattern A (正则) *</label>
+                                <input type="text" id="rule-pattern-a" required placeholder="例如：无并发症|未见并发症">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="rule-pattern-b">Pattern B (正则) *</label>
+                                <input type="text" id="rule-pattern-b" required placeholder="例如：发热|体温升高|发烧">
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="rule-contradiction-type">矛盾类型</label>
+                                    <input type="text" id="rule-contradiction-type" placeholder="例如：症状矛盾">
+                                </div>
+                                <div class="form-group">
+                                    <label for="rule-severity">严重程度 (1-5)</label>
+                                    <input type="number" id="rule-severity" min="1" max="5" value="3">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="rule-description">描述</label>
+                                <textarea id="rule-description" rows="3" placeholder="规则描述..."></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="rule-enabled" checked>
+                                    启用此规则
+                                </label>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button id="btn-cancel-modal" class="btn btn-secondary">取消</button>
+                        <button id="btn-save-rule" class="btn btn-primary">保存</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Import Modal -->
+            <div id="import-modal" class="modal hidden">
+                <div class="modal-overlay"></div>
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>导入规则 (YAML)</h3>
+                        <button id="btn-close-import-modal" class="btn-close">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label for="import-text">粘贴YAML内容</label>
+                            <textarea id="import-text" rows="15" placeholder="rules:
+  - rule_id: &quot;...&quot;"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button id="btn-cancel-import" class="btn btn-secondary">取消</button>
+                        <button id="btn-confirm-import" class="btn btn-primary">导入</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Error Section -->
+            <section id="error-section" class="error-section hidden">
+                <h2>❌ 错误</h2>
+                <div id="error-message" class="error-message"></div>
+            </section>
+        </main>
+
+        <footer>
+            <p>病历张力检测系统 v1.0 | <a href="index.html">返回分析</a> | <a href="/docs" target="_blank">API文档</a></p>
+        </footer>
+    </div>
+
+    <script src="rules_editor.js"></script>
+</body>
+</html>

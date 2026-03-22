@@ -1,0 +1,50 @@
+{
+  "total_patients": 1,
+  "successful": 1,
+  "failed": 0,
+  "tension_ranking": [
+    {
+      "patient_id": "CONTRA-P001",
+      "tension_score": 0.0,
+      "total_records": 8,
+      "total_claims": 0,
+      "contradiction_count": 0,
+      "severities": []
+    }
+  ],
+  "high_tension_patients": [
+    {
+      "patient_id": "CONTRA-P001",
+      "tension_score": 0.0,
+      "contradiction_count": 0
+    }
+  ],
+  "contradiction_types": {},
+  "suspicious_authors": [
+    {
+      "author": "张明华",
+      "records": 5,
+      "contradictions": 0,
+      "density": 0.0
+    },
+    {
+      "author": "赵红",
+      "records": 1,
+      "contradictions": 0,
+      "density": 0.0
+    },
+    {
+      "author": "孙燕",
+      "records": 1,
+      "contradictions": 0,
+      "density": 0.0
+    },
+    {
+      "author": "检验科",
+      "records": 1,
+      "contradictions": 0,
+      "density": 0.0
+    }
+  ],
+  "generated_at": "2026-03-23T04:33:10.596735"
+}

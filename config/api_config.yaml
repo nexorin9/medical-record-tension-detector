@@ -1,0 +1,58 @@
+# API Configuration for Medical Record Tension Detector
+
+# API Server settings
+api:
+  host: "0.0.0.0"
+  port: 8000
+  reload: false  # Set to true for development
+
+# CORS settings
+cors:
+  allow_origins:
+    - "*"
+  allow_credentials: true
+  allow_methods:
+    - "*"
+  allow_headers:
+    - "*"
+
+# Rate limiting (requests per minute per IP)
+rate_limit:
+  enabled: true
+  requests_per_minute: 60
+
+# Analysis settings
+analysis:
+  default_llm_model: "gpt-4o-mini"
+  default_temperature: 0.1
+  max_workers: 5
+  default_time_window_hours: 72
+  enable_llm_detection_by_default: true
+  # Timeout for single patient analysis (seconds)
+  analysis_timeout_seconds: 300
+
+# Batch analysis settings
+batch:
+  max_patients_per_request: 100
+  max_concurrent_patients: 10
+
+# LLM API settings (can also be set via OPENAI_API_KEY env var)
+llm:
+  model: "gpt-4o-mini"
+  temperature: 0.1
+  max_tokens: 2048
+  # Base URL for OpenAI-compatible API (leave empty for official OpenAI)
+  base_url: ""
+  # API key (use env var OPENAI_API_KEY in production)
+  api_key: ""
+
+# Paths
+paths:
+  rules_config: "config/contradiction_rules.yaml"
+  thresholds_config: "config/tension_thresholds.yaml"
+  data_dir: "data"
+
+# Logging
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"

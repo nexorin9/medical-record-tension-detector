@@ -1,0 +1,125 @@
+# 矛盾检测规则配置文件
+# 病历张力检测器 - 规则定义
+
+rules:
+  - rule_id: "R001"
+    name: "无并发症 vs 发热"
+    pattern_a: "无并发症|未见并发症|未出现并发症|无明显并发症"
+    pattern_b: "发热|体温升高|体温>38|发烧|高热|弛张热|稽留热"
+    claim_type_a: "COMPLICATION"
+    claim_type_b: "SYMPTOM"
+    contradiction_type: "症状矛盾"
+    severity: 4
+    description: "手术记录记载无并发症，但护理记录或病程记录显示发热症状"
+    enabled: true
+
+  - rule_id: "R002"
+    name: "无并发症 vs 切口红肿"
+    pattern_a: "无并发症|未见并发症|切口愈合良好"
+    pattern_b: "红肿|肿胀|渗出|化脓|感染|发红|红斑|脓性"
+    claim_type_a: "COMPLICATION"
+    claim_type_b: null
+    contradiction_type: "切口矛盾"
+    severity: 4
+    description: "记录无并发症但切口出现感染征象"
+    enabled: true
+
+  - rule_id: "R003"
+    name: "术前诊断 vs 术后诊断不符"
+    pattern_a: "术前诊断|诊断为"
+    pattern_b: "术后诊断|术中诊断|实际诊断"
+    claim_type_a: null
+    claim_type_b: null
+    contradiction_type: "诊断不符"
+    severity: 5
+    description: "术前诊断与术后诊断不一致"
+    enabled: true
+
+  - rule_id: "R004"
+    name: "绝对卧床 vs 下床活动"
+    pattern_a: "绝对卧床|严格卧床|禁止下床|卧床休息"
+    pattern_b: "下床|离床|活动|行走|起身"
+    claim_type_a: "NURSING_EVENT"
+    claim_type_b: "NURSING_EVENT"
+    contradiction_type: "医嘱执行矛盾"
+    severity: 3
+    description: "医嘱要求绝对卧床但护理记录显示患者下床活动"
+    enabled: true
+
+  - rule_id: "R005"
+    name: "禁食 vs 进食"
+    pattern_a: "禁食|禁水|空腹|不可进食|待手术"
+    pattern_b: "进食|吃饭|饮水|摄入|流质|半流质"
+    claim_type_a: null
+    claim_type_b: null
+    contradiction_type: "医嘱执行矛盾"
+    severity: 3
+    description: "医嘱要求禁食但记录显示患者进食"
+    enabled: true
+
+  - rule_id: "R006"
+    name: "无过敏 vs 过敏反应"
+    pattern_a: "无过敏|否认过敏|未发现过敏|无过敏史"
+    pattern_b: "过敏|皮疹|瘙痒|红斑|过敏反应|变态反应"
+    claim_type_a: null
+    claim_type_b: null
+    contradiction_type: "过敏史矛盾"
+    severity: 4
+    description: "病历记载无过敏史但出现过敏症状"
+    enabled: true
+
+  - rule_id: "R007"
+    name: "无疼痛 vs 疼痛主诉"
+    pattern_a: "无疼痛|未诉疼痛|疼痛消失|疼痛缓解|无痛"
+    pattern_b: "疼痛|痛|不适|压痛|反跳痛"
+    claim_type_a: null
+    claim_type_b: null
+    contradiction_type: "症状矛盾"
+    severity: 3
+    description: "记录无疼痛但患者主诉疼痛"
+    enabled: true
+
+  - rule_id: "R008"
+    name: "生命体征平稳 vs 异常"
+    pattern_a: "生命体征平稳|生命体征稳定|一般情况好|状态良好"
+    pattern_b: "血压升高|血压下降|心率加快|心率减慢|呼吸急促|呼吸困难|血氧下降"
+    claim_type_a: null
+    claim_type_b: null
+    contradiction_type: "生命体征矛盾"
+    severity: 4
+    description: "记录生命体征平稳但出现异常生命体征"
+    enabled: true
+
+  - rule_id: "R009"
+    name: "全麻手术 vs 局麻"
+    pattern_a: "全麻|全身麻醉|气管插管"
+    pattern_b: "局麻|局部麻醉|硬膜外|腰麻|硬膜外麻醉"
+    claim_type_a: null
+    claim_type_b: null
+    contradiction_type: "麻醉方式矛盾"
+    severity: 3
+    description: "手术记录与麻醉记录麻醉方式不一致"
+    enabled: true
+
+  - rule_id: "R010"
+    name: "切口大小矛盾"
+    pattern_a: "切口.*长|切口约|切口长"
+    pattern_b: "切口.*cm|切口.*厘米|切口.*mm"
+    claim_type_a: null
+    claim_type_b: null
+    contradiction_type: "记录不一致"
+    severity: 2
+    description: "不同记录中切口大小描述不一致"
+    enabled: true
+
+  # 自定义规则示例（注释掉，如需启用可取消注释）
+  # - rule_id: "CUSTOM001"
+  #   name: "自定义规则"
+  #   pattern_a: "你的模式A"
+  #   pattern_b: "你的模式B"
+  #   claim_type_a: null
+  #   claim_type_b: null
+  #   contradiction_type: "自定义"
+  #   severity: 3
+  #   description: "自定义规则描述"
+  #   enabled: false
